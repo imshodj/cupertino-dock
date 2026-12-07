@@ -1,0 +1,5 @@
+<RCC><qresource prefix="/">
+<file>qml/Main.qml</file><file>qml/DockWindow.qml</file><file>qml/DockItem.qml</file><file>qml/Glass.qml</file>
+<file>qml/Overlay.qml</file><file>qml/MenuPanel.qml</file><file>qml/Stack.qml</file><file>qml/Ghost.qml</file><file>qml/Settings.qml</file>
+<file>shaders/glass.frag.qsb</file>
+</qresource></RCC>

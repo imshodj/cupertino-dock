@@ -1,0 +1,8 @@
+move 600 1040
+sleep 300
+glide 1300 1040 2000
+glide 600 1030 2000
+glide 1300 1040 2000
+move 960 400
+sleep 1500
+run p=$(pgrep -nx cupertino-dock); a=$(awk '{print $14+$15}' /proc/$p/stat); sleep 5; b=$(awk '{print $14+$15}' /proc/$p/stat); echo "idle cpu ticks over 5s: $((b-a))"; grep VmRSS /proc/$p/status

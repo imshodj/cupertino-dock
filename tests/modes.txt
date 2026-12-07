@@ -1,0 +1,21 @@
+run dbus-send --session --type=signal /x com.canonical.Unity.LauncherEntry.Update string:application://discord.desktop dict:string:variant:count-visible,variant:boolean:true
+run gdbus emit --session --object-path /x --signal com.canonical.Unity.LauncherEntry.Update "'application://discord.desktop'" "{'count': <int64 7>, 'count-visible': <true>}"
+run gdbus emit --session --object-path /x --signal com.canonical.Unity.LauncherEntry.Update "'application://steam.desktop'" "{'progress': <0.6>, 'progress-visible': <true>}"
+move 918 1040
+sleep 300
+down 1
+up 1
+sleep 2500
+run kwrite --help >/dev/null 2>&1; (kcalc || gwenview) >/dev/null 2>&1 &
+sleep 2500
+move 1343 264
+sleep 200
+down 1
+up 1
+sleep 1500
+move 960 600
+sleep 400
+shot full
+run $ROOT/cupertino-dock --settings
+sleep 1500
+shot settings

@@ -1,0 +1,13 @@
+move 860 1040
+sleep 300
+run konsole --version >/dev/null; kcalc >/dev/null 2>&1 &
+sleep 3500
+move 960 500
+sleep 800
+run qdbus6 org.kde.KWin /KWin org.kde.KWin.supportInformation | grep -iE 'magiclamp|^squash' | head -3
+move 1208 258
+sleep 300
+down 1
+up 1
+sleep 900
+shot genie

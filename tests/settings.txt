@@ -1,0 +1,15 @@
+run python3 $ROOT/tests/badges.py &
+sleep 800
+run $ROOT/cupertino-dock --settings
+sleep 1200
+shot settings
+move 1200 1040
+sleep 400
+down 1
+glide 1200 1010 300
+sleep 300
+up 1
+sleep 300
+move 960 120
+sleep 500
+shot resized

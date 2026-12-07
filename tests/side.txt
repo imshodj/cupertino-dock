@@ -1,0 +1,10 @@
+move 960 500
+sleep 300
+shot rest
+glide 40 540 200
+sleep 500
+shot hover
+down 3
+up 3
+sleep 400
+shot menu

@@ -1,0 +1,12 @@
+run qml6 $ROOT/tests/DragSource.qml -- $DROP_URL >/dev/null 2>&1 &
+sleep 1800
+move 960 500
+sleep 200
+down 1
+glide 960 700 200
+glide $DROP_X 1030 400
+sleep 400
+shot dropping
+up 1
+sleep 1500
+shot dropped

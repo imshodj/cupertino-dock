@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Cupertino Dock
+Comment=GPU-rendered Dock for Plasma
+Exec=@BIN@
+Icon=preferences-desktop
+Categories=Utility;
+OnlyShowIn=KDE;
+X-KDE-StartupNotify=false
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2

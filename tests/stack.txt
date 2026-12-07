@@ -1,0 +1,36 @@
+move 1240 1040
+sleep 400
+down 1
+up 1
+sleep 700
+shot stack
+key 1
+sleep 500
+move 1200 1040
+sleep 400
+down 3
+up 3
+sleep 400
+shot sepmenu
+key 108
+key 108
+key 108
+key 106
+sleep 300
+shot submenu
+key 1
+sleep 400
+move 800 1040
+sleep 200
+down 1
+glide 980 1020 400
+sleep 400
+shot dragging
+glide 980 800 300
+sleep 400
+shot dragremove
+up 1
+sleep 700
+move 960 500
+sleep 500
+shot removed

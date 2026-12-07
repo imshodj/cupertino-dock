@@ -1,0 +1,9 @@
+move 960 500
+sleep 800
+shot hidden
+glide 960 1079 200
+sleep 700
+shot revealed
+glide 960 600 200
+sleep 900
+shot hidden2

@@ -1,0 +1,8 @@
+run kcalc >/dev/null 2>&1 &
+sleep 2500
+move 1234 258
+sleep 300
+down 1
+up 1
+sleep 1200
+shot maximized

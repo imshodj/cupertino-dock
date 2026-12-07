@@ -1,0 +1,5 @@
+build/
+Makefile
+.qmake.stash
+/cupertino-dock
+build.log

@@ -1,0 +1,16 @@
+move 918 1040
+sleep 300
+down 1
+up 1
+sleep 200
+shot bounce
+sleep 2500
+move 1343 264
+sleep 200
+down 1
+up 1
+sleep 1500
+shot minimized
+glide 1235 1040 150
+sleep 400
+shot stackhover
