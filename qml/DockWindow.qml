@@ -17,17 +17,21 @@ Window {
     readonly property real cellRatio: 1.07
     readonly property real iconRatio: 1 / cellRatio
     // Like the Mac Dock, shrink when everything no longer fits.
-    readonly property real tile: Math.max(16, Math.min(config.tileSize, Math.floor((mainLength - 80) / (units * cellRatio))))
+    readonly property real tile: Math.max(16, Math.min(liveTile > 0 ? liveTile : config.tileSize, Math.floor((mainLength - 80) / (units * cellRatio))))
     readonly property real cell: tile * cellRatio
     readonly property int margin: 5
-    readonly property int pad: Math.round(Math.max(6, tile * 0.16))
+    readonly property real pad: liveTile > 0 ? Math.max(6, tile * 0.16) : Math.round(Math.max(6, tile * 0.16))
     readonly property real barThickness: tile + pad * 2
     readonly property real radius: barThickness * 0.31
     readonly property real maxScale: config.magnification ? Math.max(1, config.magnifiedSize / tile) : 1
     readonly property real reach: cell * 3
     readonly property real amp: (maxScale - 1) * reach * 2 / Math.PI
-    readonly property int envelope: margin + pad + Math.ceil(tile * maxScale) + 2
-    readonly property int thickness: envelope + (vertical ? 340 : Math.ceil(tile * 0.75) + 64)
+    readonly property int envelope: Math.ceil(margin + pad + tile * maxScale) + 2
+    // Room for the largest tile, whatever the current one: if the surface followed the tile size, its origin would
+    // move under the pointer during a resize, and every step would wait for the compositor.
+    readonly property int maxTile: 128 // as clamped in config.h
+    readonly property int thickness: margin + Math.ceil(maxTile * 0.16) + Math.max(maxTile, config.magnification ? config.magnifiedSize : 0) + 2
+                                     + (vertical ? 340 : Math.ceil(maxTile * 0.75) + 64)
 
     // ---- Animated state ------------------------------------------------
     property bool ready: false
@@ -62,12 +66,17 @@ Window {
 
     function place() {
         backend.placeDock(dock, edge, thickness)
-        backend.reserveEdge(edge, config.hiding === "never" ? barThickness + margin : 0)
+        if (ready) reserve.restart(); else reserve.triggered()
         kick()
+    }
+    Timer { // every change makes maximized windows lay out again, so wait until the size settles
+        id: reserve
+        interval: 150
+        onTriggered: if (!dock.resizing) backend.reserveEdge(dock.edge, config.hiding === "never" ? Math.round(dock.barThickness) + dock.margin : 0)
     }
     onThicknessChanged: if (ready) place()
     onEdgeChanged: if (ready) place()
-    onBarThicknessChanged: if (ready) place()
+    onBarThicknessChanged: if (ready) reserve.restart()
 
     Component.onCompleted: {
         backend.setupLayer(dock, "dock")
@@ -132,6 +141,12 @@ Window {
         s = spring(hidden, hideV, hideTarget, 16, dt)
         hidden = s[0]; hideV = s[1]
         if (Math.abs(hidden - hideTarget) < 0.0005 && Math.abs(hideV) < 0.01) { hidden = hideTarget; hideV = 0 } else busy = true
+
+        if (liveTile > 0 && !resizing) { // released: ease onto the whole size that was saved
+            const d = (liveTile - config.tileSize) * Math.exp(-dt * 24)
+            liveTile = Math.abs(d) < 0.01 ? 0 : config.tileSize + d
+            busy = true
+        }
 
         const n = tiles.count, gone = []
         let total = 0, u = 0
@@ -295,7 +310,7 @@ Window {
     }
     function updateHoverKey() {
         if (held) return
-        const t = (hovering || dropArea.containsDrag) && dragKey === "" ? tileAt(pointer) : null
+        const t = (hovering || dropArea.containsDrag) && dragKey === "" && !resizing ? tileAt(pointer) : null
         hoverKey = t && !t.separator ? t.key : ""
     }
     // Point on screen that menus and stacks grow from.
@@ -362,6 +377,13 @@ Window {
 
     // ---- Pointer -------------------------------------------------------
     property bool resizing: false
+    property real liveTile: 0 // size while the separator is dragged, saved on release; 0 = use config
+    function endResize() {
+        resizing = false
+        if (liveTile > 0) config.tileSize = Math.round(liveTile)
+        reserve.restart()
+        kick()
+    }
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -392,7 +414,7 @@ Window {
             if (!t) return
             if (e.button === Qt.RightButton) { dock.showMenu(t); return }
             start = Qt.point(e.x, e.y)
-            startTile = config.tileSize
+            startTile = dock.tile // may be smaller than the setting when the dock is full
             if (t.separator) dock.resizing = e.button === Qt.LeftButton
             else dock.pressedKey = t.key
             if (e.button === Qt.LeftButton && !t.separator) holdMenu.restart()
@@ -400,7 +422,7 @@ Window {
         onPositionChanged: e => {
             if (dock.resizing) {
                 const d = dock.edge === "bottom" ? start.y - e.y : dock.edge === "left" ? e.x - start.x : start.x - e.x
-                config.tileSize = Math.round(startTile + d)
+                if (d !== 0 || dock.liveTile > 0) dock.liveTile = Math.max(24, Math.min(dock.maxTile, startTile + d))
                 return
             }
             if (dock.dragKey !== "") { dock.dragTo(e.x, e.y); return }
@@ -419,7 +441,7 @@ Window {
             holdMenu.stop()
             const was = dock.pressedKey
             dock.pressedKey = ""
-            if (dock.resizing) { dock.resizing = false; dock.kick(); return }
+            if (dock.resizing) { dock.endResize(); hover(e.x, e.y); return }
             if (dock.dragKey !== "") { dock.endDrag(); return }
             hover(e.x, e.y)
             if (was === "" || dock.held) return
@@ -429,7 +451,7 @@ Window {
         onCanceled: {
             holdMenu.stop()
             dock.pressedKey = ""
-            dock.resizing = false
+            if (dock.resizing) dock.endResize()
             if (dock.dragKey !== "") { dock.dragOut = false; dock.endDrag() }
             dock.hovering = false
             dock.kick()

@@ -1,0 +1,16 @@
+move 960 700
+glide 1189 1038 200
+sleep 400
+down 1
+sleep 300
+glide 1189 998 800
+glide 1195 998 300
+sleep 300
+shot larger
+glide 1189 1058 800
+sleep 300
+shot smaller
+up 1
+sleep 600
+shot released
+run grep tileSize $XDG_CONFIG_HOME/cupertino-dockrc
