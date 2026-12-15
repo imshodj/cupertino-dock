@@ -465,7 +465,7 @@ static QVariantMap item(const QString &id, const QString &text, bool checked = f
     return {{QStringLiteral("id"), id}, {QStringLiteral("text"), text}, {QStringLiteral("checked"), checked}};
 }
 
-QVariantList DockModel::menu(const QString &key, bool alt) const
+QVariantList DockModel::menu(const QString &key) const
 {
     QVariantList m;
     auto line = [&m] { if (!m.isEmpty()) m << QVariantMap{{QStringLiteral("separator"), true}}; };
@@ -551,7 +551,9 @@ QVariantList DockModel::menu(const QString &key, bool alt) const
     }
     m << item(QStringLiteral("expose"), tr("Show All Windows"));
     m << item(QStringLiteral("hideapp"), tr("Hide"));
-    m << (alt ? item(QStringLiteral("kill"), tr("Force Quit")) : item(QStringLiteral("quit"), tr("Quit")));
+    QVariantMap quit = item(QStringLiteral("quit"), tr("Quit"));
+    quit.insert(QStringLiteral("alternate"), item(QStringLiteral("kill"), tr("Force Quit"))); // shown while Alt is held
+    m << quit;
     return m;
 }
 

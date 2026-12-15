@@ -319,9 +319,9 @@ Window {
         return edge === "bottom" ? Qt.point(t.center, Screen.height - off)
              : edge === "left" ? Qt.point(off, t.center) : Qt.point(Screen.width - off, t.center)
     }
-    function showMenu(t) {
+    function showMenu(t, alt) {
         pressedKey = ""
-        overlay.showMenu(t.key, dockModel.menu(t.key, backend.altHeld()), anchorFor(t), dock)
+        overlay.showMenu(t.key, dockModel.menu(t.key), anchorFor(t), dock, alt)
     }
     Timer { // after a menu closes, the pointer may be elsewhere with no leave event to say so
         id: settleHover
@@ -393,6 +393,7 @@ Window {
         property string pressKey: ""
         property point start
         property real startTile
+        property bool alt // from the press: without keyboard focus there is no other way to know
         cursorShape: {
             const t = dock.resizing || (dock.hovering && dock.dragKey === "" && dock.tileAt(dock.pointer)?.separator)
             return t ? (dock.vertical ? Qt.SplitHCursor : Qt.SplitVCursor) : Qt.ArrowCursor
@@ -412,7 +413,8 @@ Window {
             const t = dock.hovering ? dock.tileAt(dock.pointer) : null
             pressKey = t ? t.key : ""
             if (!t) return
-            if (e.button === Qt.RightButton) { dock.showMenu(t); return }
+            alt = !!(e.modifiers & Qt.AltModifier)
+            if (e.button === Qt.RightButton) { dock.showMenu(t, alt); return }
             start = Qt.point(e.x, e.y)
             startTile = dock.tile // may be smaller than the setting when the dock is full
             if (t.separator) dock.resizing = e.button === Qt.LeftButton
@@ -459,7 +461,7 @@ Window {
         Timer {
             id: holdMenu
             interval: 600
-            onTriggered: { const t = dock.tileFor(mouse.pressKey); if (t && dock.pressedKey === t.key) dock.showMenu(t) }
+            onTriggered: { const t = dock.tileFor(mouse.pressKey); if (t && dock.pressedKey === t.key) dock.showMenu(t, mouse.alt) }
         }
     }
 

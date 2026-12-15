@@ -32,6 +32,7 @@ public:
     Q_INVOKABLE void setInput(QQuickWindow *w, const QRect &r);
     Q_INVOKABLE void openFile(const QString &path);
     Q_INVOKABLE void emptyTrash();
+    // Only reliable while one of our windows has keyboard focus.
     Q_INVOKABLE bool altHeld() const;
     QScreen *targetScreen() const;
 

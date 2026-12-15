@@ -1,0 +1,23 @@
+run kcalc >/dev/null 2>&1 & echo $! > $XDG_CONFIG_HOME/app.pid
+sleep 2500
+move 960 500
+glide 830 1040 200
+sleep 400
+keydown 56
+sleep 100
+down 3
+up 3
+sleep 500
+shot altfirst
+keyup 56
+sleep 300
+shot altreleased
+keydown 56
+sleep 300
+shot altagain
+run kill -STOP $(cat $XDG_CONFIG_HOME/app.pid)
+key 103
+key 28
+sleep 800
+keyup 56
+run kill -0 $(cat $XDG_CONFIG_HOME/app.pid) 2>/dev/null && echo "force quit a frozen app: STILL RUNNING" || echo "force quit a frozen app: gone"

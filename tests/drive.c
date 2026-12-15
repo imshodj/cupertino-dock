@@ -1,5 +1,5 @@
 // Scripted pointer/keyboard for the nested test session. Reads commands from stdin:
-//   move X Y | glide X Y MS | down B | up B | key CODE | sleep MS | run SHELL COMMAND
+//   move X Y | glide X Y MS | down B | up B | key CODE | keydown CODE | keyup CODE | sleep MS | run SHELL COMMAND
 #include "fake-input.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +36,8 @@ int main(void)
             }
         } else if (sscanf(line, "down %d", &n) == 1) org_kde_kwin_fake_input_button(in, btn(n), 1);
         else if (sscanf(line, "up %d", &n) == 1) org_kde_kwin_fake_input_button(in, btn(n), 0);
+        else if (sscanf(line, "keydown %d", &n) == 1) org_kde_kwin_fake_input_keyboard_key(in, n, 1);
+        else if (sscanf(line, "keyup %d", &n) == 1) org_kde_kwin_fake_input_keyboard_key(in, n, 0);
         else if (sscanf(line, "key %d", &n) == 1) { org_kde_kwin_fake_input_keyboard_key(in, n, 1); org_kde_kwin_fake_input_keyboard_key(in, n, 0); }
         else if (sscanf(line, "sleep %d", &n) == 1) { wl_display_roundtrip(d); usleep(n * 1000); }
         else if (!strncmp(line, "run ", 4)) { wl_display_roundtrip(d); if (system(line + 4)) {} }

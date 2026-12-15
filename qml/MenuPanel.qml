@@ -4,6 +4,7 @@ import QtQuick
 Item {
     id: menu
     property var items: []
+    property bool alt: false // Alt is held: show the alternate of each item that has one
     property string edge: "bottom"
     property point anchorPoint
     property int current: -1
@@ -16,7 +17,9 @@ Item {
     anchors.fill: parent
 
     function reset() { current = -1; subCurrent = -1; openSub = -1; blinking = "" }
+    function effective(item) { return alt && item?.alternate ? item.alternate : item }
     function choose(item) {
+        item = effective(item)
         if (!item || item.separator || item.items || blinking !== "") return
         blinking = item.id // macOS flashes the chosen row once
         blink.restart()
@@ -92,7 +95,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
-                        text: row.sep ? "" : row.modelData.text
+                        text: row.sep ? "" : menu.effective(row.modelData).text
                         color: row.ink
                         font.pixelSize: 13
                     }

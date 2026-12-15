@@ -53,7 +53,7 @@ public:
     Q_INVOKABLE void dragMove(int from, int to); // live reorder while dragging
     Q_INVOKABLE void commitOrder(const QString &dragged); // persist order after a drop
     Q_INVOKABLE void unpin(const QString &key);
-    Q_INVOKABLE QVariantList menu(const QString &key, bool alt) const;
+    Q_INVOKABLE QVariantList menu(const QString &key) const;
     Q_INVOKABLE void menuAction(const QString &key, const QString &id);
     Q_INVOKABLE bool dropUrls(const QString &key, const QList<QUrl> &urls);
     Q_INVOKABLE void addUrls(const QList<QUrl> &urls, int beforeRow);

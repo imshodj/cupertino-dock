@@ -22,13 +22,14 @@ Window {
         requestActivate()
         content.forceActiveFocus()
     }
-    function showMenu(k, items, anchor, dock) {
+    function showMenu(k, items, anchor, dock, alt) {
         if (items.length === 0) return
         key = k
         stack.close()
         menu.edge = dock.edge
         menu.anchorPoint = anchor
         menu.items = items
+        menu.alt = alt
         present("menu")
         menu.reset()
         Qt.callLater(updateBlur)
@@ -55,14 +56,18 @@ Window {
         if (!visible) return
         backend.setBlur(overlay, mode === "menu" ? menu.shapes() : stack.shapes())
     }
-    onActiveChanged: { if (active) hadFocus = true; else if (hadFocus) close() }
+    onActiveChanged: {
+        if (active) { hadFocus = true; menu.alt = backend.altHeld() } // it may have changed before focus arrived
+        else if (hadFocus) close()
+    }
 
     Item {
         id: content
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: overlay.close()
-        Keys.onPressed: e => { if (overlay.mode === "menu") menu.key(e) }
+        Keys.onPressed: e => { if (e.key === Qt.Key_Alt) menu.alt = true; else if (overlay.mode === "menu") menu.key(e) }
+        Keys.onReleased: e => { if (e.key === Qt.Key_Alt) menu.alt = false }
 
         MouseArea {
             anchors.fill: parent
